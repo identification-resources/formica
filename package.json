@@ -15,7 +15,8 @@
     "loir-resources-process": "lib/bin/process-resources.js",
     "loir-resources-index": "lib/bin/process-resources-index.js",
     "loir-resources-check-diff": "lib/bin/check-resources-diff.js",
-    "loir-generate-linked-data": "lib/bin/generate-linked-data.js"
+    "loir-generate-linked-data": "lib/bin/generate-linked-data.js",
+    "loir-generate-revision-history": "lib/bin/generate-revision-history.js"
   },
   "scripts": {
     "test": "node --test --test-reporter spec",
