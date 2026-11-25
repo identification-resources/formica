@@ -1,3 +1,10 @@
+## [0.13.1](https://github.com/identification-resources/formica/compare/v0.13.0...v0.13.1) (2026-11-25)
+
+
+### Bug Fixes
+
+* **npm:** include script in package metadata ([09ee33f](https://github.com/identification-resources/formica/commit/09ee33f8119d69ca0762baff3670c4d1a969ab81))
+
 # [0.13.0](https://github.com/identification-resources/formica/compare/v0.12.1...v0.13.0) (2026-11-25)
 
 
