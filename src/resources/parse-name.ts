@@ -226,7 +226,7 @@ export function parseName (name: string, rank: Rank, parent: WorkingTaxon): Work
             parentContext.incorrect.genus = genus
             parentContext.genus = capitalizeGenericName(genus.replace(/(^| )x /, HYBRID_SIGN))
         }
-        if (subgenus) {
+        if (subgenus && compareRanks('genus', rank) < 0) {
             parentContext.subgenus = capitalize(subgenus)
         } else if (genus) {
             // If a genus is given but no subgenus, remove any existing subgenus
@@ -274,7 +274,7 @@ export function parseName (name: string, rank: Rank, parent: WorkingTaxon): Work
                 }
             }
         }
-    } else if (compareRanks('genus', rank) <= 0) {
+    } else if (compareRanks('genus', rank) < 0) {
         // Remove genus
         const genus = parentContext.incorrect.genus || parentContext.genus || ''
         if (name[0] === genus[0] && name.toLowerCase().startsWith(genus.toLowerCase() + ' (')) {
