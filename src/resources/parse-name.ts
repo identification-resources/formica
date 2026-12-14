@@ -37,7 +37,8 @@ export const RANKS: Rank[] = [
     'form',
     'aberration', // not ICZN
     'race', // not ICZN
-    'stirps' // not ICZN
+    'stirps', // not ICZN
+    'cultivar' // not ICZN
 ]
 
 const TAXONOMIC_STATUS: Record<string, TaxonStatus> = {
@@ -56,6 +57,7 @@ const RANK_LABELS: Record<Rank, string> = {
 }
 
 const RANK_LABELS_REVERSE: Record<string, Rank> = {
+    'cv': 'cultivar',
     'st': 'stirps',
     'r': 'race',
     'ab': 'aberration',
@@ -83,7 +85,7 @@ const SIMPLE_AUTHOR_PATTERN = '(?:(?:\\p{Lu}\\S*|&|in|ex|' + LOWERCASE_NAME_PART
 const NAME_PATTERN = new RegExp(
     '^' +
         // $1 main name part
-        '(\\S+)' +
+        '(\\S+|\'.+?\')' +
         // $2 optional author citation
         '(?: ' +
             // but not auct(t)., etc.
@@ -147,13 +149,15 @@ function isUpperCase (name: string): boolean {
 
 function getSynonymRank (name: string, rank: Rank): Rank {
     const rest = name.replace(BINAME_PATTERN, '')
-    const rankPrefix = rest.match(/^(?: |^)(st|r|ab|f|var|ssp|subsp)\. /)
+    const rankPrefix = rest.match(/^(?: |^)(st|r|ab|f|var|ssp|subsp|cv)\. /)
     if (rankPrefix) {
         return RANK_LABELS_REVERSE[rankPrefix[1]] as string
     } else if (!BINAME_PATTERN.test(name)) {
         return SUBGENUS_PATTERN.test(name) ? 'subgenus' : rank
     } else if (/^ (?!sensu)[a-z0-9-]+($| )/.test(rest)) {
         return 'subspecies'
+    } else if (/^ '.+'($| )/.test(rest)) {
+        return 'cultivar'
     } else {
         return 'species'
     }
@@ -305,6 +309,11 @@ export function parseName (name: string, rank: Rank, parent: WorkingTaxon): Work
         nameParts[1] = nameParts[1].replace(/_/g, ' ')
     }
 
+    // Unquote cultivar epithets
+    if (/^'.+'$/.test(nameParts[1])) {
+        nameParts[1] = nameParts[1].slice(1, -1)
+    }
+
     const [_, taxon, citation = '', notes] = nameParts
     item.scientificNameAuthorship = capitalizeAuthors(citation)
     item.taxonRemarks = notes
@@ -313,6 +322,7 @@ export function parseName (name: string, rank: Rank, parent: WorkingTaxon): Work
     item.infragenericEpithet = undefined
     item.specificEpithet = undefined
     item.infraspecificEpithet = undefined
+    item.cultivarEpithet = undefined
 
     if (/[^\p{L}0-9\u{00D7}\- ]/u.test(taxon)) {
         throw new RecoverableSyntaxError(`Taxon name contains unexpected characters: "${taxon}"`, item)
@@ -368,6 +378,16 @@ export function parseName (name: string, rank: Rank, parent: WorkingTaxon): Work
         }
         item.specificEpithet = taxon
         item.scientificName = `${item.genericName} ${item.specificEpithet}`
+    } else if (rank === 'cultivar') {
+        item.genericName = parentContext.genus
+        item.infragenericEpithet = parentContext.subgenus
+        item.specificEpithet = parentContext.specificEpithet
+        item.cultivarEpithet = capitalize(taxon)
+        item.scientificName = `${item.genericName} ${item.specificEpithet} '${item.cultivarEpithet}'`
+
+        if (item.cultivarEpithet !== taxon) {
+            throw new RecoverableSyntaxError(`Cultivar epithet should be lowercase: "${taxon}"`, item)
+        }
     } else if (compareRanks('species', rank) < 0) {
         item.genericName = parentContext.genus
         item.infragenericEpithet = parentContext.subgenus

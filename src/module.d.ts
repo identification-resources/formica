@@ -34,6 +34,7 @@ interface TaxonBase {
     infragenericEpithet?: string,
     specificEpithet?: string,
     infraspecificEpithet?: string,
+    cultivarEpithet?: string,
 
     taxonRank?: Rank,
     taxonRemarks?: string,

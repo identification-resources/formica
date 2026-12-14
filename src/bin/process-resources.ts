@@ -30,6 +30,7 @@ const DWC_FIELDS: (keyof AmendedTaxon)[] = [
     'infragenericEpithet',
     'specificEpithet',
     'infraspecificEpithet',
+    'cultivarEpithet',
 
     'taxonRank',
     'taxonRemarks',

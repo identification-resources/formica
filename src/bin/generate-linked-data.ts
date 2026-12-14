@@ -104,6 +104,7 @@ const DWC_FIELDS: Record<string, string> = {
     infragenericEpithet: 'dwc:infragenericEpithet',
     specificEpithet: 'dwc:specificEpithet',
     infraspecificEpithet: 'dwc:infraspecificEpithet',
+    cultivarEpithet: 'dwc:cultivarEpithet',
     taxonRank: 'dwc:taxonRank',
     taxonRemarks: 'dwc:taxonRemarks',
     taxonomicStatus: 'dwc:taxonomicStatus',
