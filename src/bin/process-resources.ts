@@ -694,7 +694,7 @@ class ResourceProcessor {
             const taxon = resource.taxa[id]
             if (taxon.taxonomicStatus !== 'accepted') { continue }
 
-            if (!taxon.colTaxonID) {
+            if (!taxon.colTaxonID && GBIF_RANKS.includes(taxon.taxonRank)) {
                 correct = false
                 missing.push({
                     ...taxon,
