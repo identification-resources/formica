@@ -422,7 +422,10 @@ class ResourceProcessor {
         const taxonNames: Record<string, TaxonId[]> = {}
         const names = new Set()
         for (const id in resource.taxa) {
-            const name = resource.taxa[id].scientificName
+            const originalName = resource.taxa[id].scientificName
+
+            // Account for name parsing bug, see https://github.com/gnames/gnverifier/issues/148
+            const name = originalName.replace(/\s?×\s?/, ' × ').trim()
 
             if (!taxonNames[name]) { taxonNames[name] = [] }
             taxonNames[name].push(id)
