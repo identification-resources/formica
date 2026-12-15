@@ -6,6 +6,7 @@ import { spawn } from 'child_process'
 import * as util from 'util'
 
 import { csv, taxonNames } from '../index'
+import { RANKS } from '../resources/parse-name'
 import { prompt, promptForAnswers, numericSort, runCommand } from './util'
 
 const { ResourceTaxonIdSource, formatClassificationPath } = taxonNames
@@ -664,16 +665,22 @@ class ResourceProcessor {
             const taxon = resource.taxa[id]
             if (taxon.taxonomicStatus !== 'accepted') { continue }
 
-            const missingCol = false // !taxon.colTaxonID
-            const missingGbif = GBIF_RANKS.includes(taxon.taxonRank) && !taxon.gbifTaxonID
-
-            if (missingCol || missingGbif) {
+            if (!taxon.colTaxonID) {
                 correct = false
-                missing.push(taxon)
+                missing.push({
+                    ...taxon,
+                    taxonomicStatus: taxon.scientificName.includes('×') ? 'hybrid' : undefined
+                })
             }
         }
 
         if (missing.length) {
+            missing.sort((a, b) => {
+                const rankDiff = RANKS.indexOf(a.taxonRank) - RANKS.indexOf(b.taxonRank)
+                const hybridDiff = (a.scientificName.includes('×') ? 1 : 0) - (b.scientificName.includes('×') ? 1 : 0)
+                return rankDiff || hybridDiff
+            })
+
             console.table(missing, DISPLAY_FIELDS)
         }
 
