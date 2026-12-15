@@ -33,6 +33,8 @@ Run locally:
         identifier mappings.
       - Use `-u` or `--update-mappings` to specify which mappings to update: `col` or
         `gbif`. This argument can be repeated. By default, both COL and GBIF are updated.
+      - Use `-o` or `--only-updated-mappings` to only update mappings of modified names, used
+        in conjunction with `-s all` or `-s modified`.
       - Use `-k` or `--keep-mappings` to not update any mappings. Cannot be used in
         conjunction with `-u`.
       - Use `--mapping-api` to use either `gnverifier` (default) or `clb`, the ChecklistBank
