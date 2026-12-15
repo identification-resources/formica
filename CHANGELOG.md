@@ -1,3 +1,20 @@
+# [0.14.0](https://github.com/identification-resources/formica/compare/v0.13.1...v0.14.0) (2026-12-15)
+
+
+### Bug Fixes
+
+* **resources:** account for hybrid name parsing bug in GNVerifier ([07bd584](https://github.com/identification-resources/formica/commit/07bd5844f484663245ce22ef08a6fe574af670ee))
+* **resources:** fix parenthesized authorities of genera ([ae0975e](https://github.com/identification-resources/formica/commit/ae0975e85ac4669b7e4d7e63f0b42e03aa8bf1e2))
+* **resources:** fix rank mismatch test in identifier mapping ([f7ddc2e](https://github.com/identification-resources/formica/commit/f7ddc2e7556d164bd3cf47dd4134af855a486778))
+* **resources:** include requirement in mapping problem display ([940a0f5](https://github.com/identification-resources/formica/commit/940a0f571f1a323c7564b286e72d163ff8ceb1a5))
+
+
+### Features
+
+* **resources:** add -o option to only update mappings of modified lines ([0b2df58](https://github.com/identification-resources/formica/commit/0b2df587562ca5e396e2178026402162f6c30fab))
+* **resources:** implement parsing of cultivars ([7065e8e](https://github.com/identification-resources/formica/commit/7065e8e3753770ed359842f4daeb15e550571720))
+* **resources:** update requirements and display of mapping problems ([ac09169](https://github.com/identification-resources/formica/commit/ac091690ff00508cc2085b13c9a575de5fe23d2b))
+
 ## [0.13.1](https://github.com/identification-resources/formica/compare/v0.13.0...v0.13.1) (2026-11-25)
 
 
