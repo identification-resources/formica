@@ -197,6 +197,8 @@ class ResourceProcessor {
     DIR_DWC: string;
     FILE_PROBLEMS: string;
 
+    MODIFIED_NAMES: Set<TaxonId> = new Set();
+
     constructor (collectionPath: string) {
         this.DIR_ROOT = path.resolve(collectionPath)
         this.DIR_TXT = path.join(this.DIR_ROOT, 'txt')
@@ -324,16 +326,34 @@ class ResourceProcessor {
             const filePath = path.join(this.DIR_TXT, id + '.txt')
             const file = await fs.readFile(filePath, 'utf-8')
 
-            let old = undefined
-            if (config.update) {
-                old = {
-                    txt: await getOldFile(filePath),
-                    dwc: await this.readResourceDwc(id)
-                }
-            }
-
             const { resources } = await import('../index')
-            return resources.parseTextFile(file, id, old)
+
+            if (config.update) {
+                const txt = await getOldFile(filePath)
+                const dwc = await this.readResourceDwc(id)
+                const newResources = resources.parseTextFile(file, id, { txt, dwc })
+
+                const oldIndex: Record<string, string> = {}
+                for (const [header, ...rows] of dwc) {
+                    for (const row of rows) {
+                        const id = row[header.indexOf('scientificNameID')]
+                        const name = row[header.indexOf('scientificName')]
+                        oldIndex[id] = name
+                    }
+                }
+
+                for (const { taxa } of newResources) {
+                    for (const id in taxa) {
+                        if (taxa[id].scientificName !== oldIndex[id]) {
+                            this.MODIFIED_NAMES.add(id)
+                        }
+                    }
+                }
+
+                return newResources
+            } else {
+                return resources.parseTextFile(file, id)
+            }
         } catch (error) {
             if (error instanceof Error) {
                 console.log(error.message)
@@ -376,7 +396,7 @@ class ResourceProcessor {
         // If not all mappings will be rerun and the mappings are not already provided,
         // read the existing DwC files and add the corresponding mappings.
         const hasMappings = Object.values(resource.taxa).some(taxon => 'gbifAcceptedTaxonID' in taxon || 'colAcceptedTaxonID' in taxon)
-        if (!hasMappings && config.updateMappings.length < 2) {
+        if (!hasMappings && (config.updateMappings.length < 2 || config.updateMappingsOnlyChanged)) {
             const file = path.join(this.DIR_DWC, resource.file + '.csv')
             if (doesFileExist(file)) {
                 const [header, ...rows] = csv.parseCsv(await fs.readFile(file, 'utf-8'))
@@ -385,6 +405,11 @@ class ResourceProcessor {
                         taxon[header[index]] = value
                         return taxon
                     }, {} as Record<string, string>)
+
+                    if (config.updateMappingsOnlyChanged && this.MODIFIED_NAMES.has(oldTaxon.scientificNameID)) {
+                        continue
+                    }
+
                     const taxon = resource.taxa[oldTaxon.scientificNameID] as AmendedTaxon
                     if (taxon) {
                         taxon.colTaxonID = oldTaxon.colTaxonID
@@ -423,6 +448,10 @@ class ResourceProcessor {
         const taxonNames: Record<string, TaxonId[]> = {}
         const names = new Set()
         for (const id in resource.taxa) {
+            if (config.update && config.updateMappingsOnlyChanged && !this.MODIFIED_NAMES.has(id)) {
+                continue
+            }
+
             const originalName = resource.taxa[id].scientificName
 
             // Account for name parsing bug, see https://github.com/gnames/gnverifier/issues/148
@@ -705,6 +734,10 @@ function main (): void {
                 type: 'boolean',
                 short: 'k'
             },
+            'only-updated-mappings': {
+                type: 'boolean',
+                short: 'o'
+            },
             'update-mappings': {
                 type: 'string',
                 short: 'u',
@@ -729,6 +762,9 @@ function main (): void {
         if (args.values['update-mappings']) {
             throw new Error('Cannot provide both --keep-mappings (-k) and --update-mappings (-u)')
         }
+        if (args.values['only-updated-mappings']) {
+            throw new Error('Cannot provide both --keep-mappings (-k) and --only-updated-mappings (-o)')
+        }
 
         updateMappings = [] as ResourceTaxonIdSource[]
     } else if (args.values['update-mappings']) {
@@ -739,6 +775,12 @@ function main (): void {
         }
 
         updateMappings = args.values['update-mappings'] as ResourceTaxonIdSource[]
+    }
+
+    if (args.values['only-updated-mappings']) {
+        if (args.values.source !== ResourceProcessorSource.All && args.values.source !== ResourceProcessorSource.Modified) {
+            throw new Error('Can only provide --only-updated-mappings (-o) with --source all or --source modified')
+        }
     }
 
     if (!Object.values(ResourceTaxonIdApi).includes(args.values['mapping-api'] as ResourceTaxonIdApi)) {
@@ -754,6 +796,7 @@ function main (): void {
     const config: ResourceProcessorConfig = {
         update: source === ResourceProcessorSource.All || source === ResourceProcessorSource.Modified,
         updateMappings,
+        updateMappingsOnlyChanged: !!args.values['only-updated-mappings'],
         mappingsApi: args.values['mapping-api'] as ResourceTaxonIdApi
     }
 

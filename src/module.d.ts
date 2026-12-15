@@ -165,6 +165,7 @@ declare enum ResourceProcessorSource {
 interface ResourceProcessorConfig {
     update: boolean,
     updateMappings: ResourceTaxonIdSource[],
+    updateMappingsOnlyChanged: boolean,
     mappingsApi: ResourceTaxonIdApi
 }
 
