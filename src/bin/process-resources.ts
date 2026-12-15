@@ -485,7 +485,7 @@ class ResourceProcessor {
                     if (source === 11 && !GBIF_RANKS.includes(taxon.taxonRank)) {
                         // Exclude GBIF matches for ranks that are not in GBIF
                         continue
-                    } else if (source === 11 && !match.isSynonym && currentRank !== taxon.taxonRank) {
+                    } else if (!match.isSynonym && currentRank !== taxon.taxonRank) {
                         // Exclude matches with rank mismatches (only possible
                         // for non-synonyms).
                         continue
