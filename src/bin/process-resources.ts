@@ -468,6 +468,7 @@ class ResourceProcessor {
         for (const results of result.trim().split('\n')) {
             interface MatchScoreDetails {
                 cardinalityScore: number;
+                parsingQualityScore: number;
             }
 
             interface Match {
@@ -488,12 +489,17 @@ class ResourceProcessor {
                 continue
             }
 
-            // Fix author scoring for some species, see https://github.com/gnames/gnverifier/issues/129
+            // Fix author scoring for some species
             matches.sort((a: Match, b: Match) => {
-                if (a.sortScore !== b.sortScore) {
-                    return b.sortScore - a.sortScore
+                // See https://github.com/gnames/gnverifier/issues/162
+                const scoreA = a.sortScore + 0.1 * a.scoreDetails.parsingQualityScore
+                const scoreB = b.sortScore + 0.1 * b.scoreDetails.parsingQualityScore
+
+                if (scoreA !== scoreB) {
+                    return scoreB - scoreA
                 }
 
+                // see https://github.com/gnames/gnverifier/issues/129
                 return name === a.matchedName ? -1 : name === b.matchedName ? 1 : 0
             })
 
