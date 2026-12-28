@@ -1,3 +1,10 @@
+## [0.14.1](https://github.com/identification-resources/formica/compare/v0.14.0...v0.14.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **resources:** adjust gnverifier scoring for parsing issues ([1a3f48b](https://github.com/identification-resources/formica/commit/1a3f48bda2d751db4ecf7d8fd94abdb7e066a8b1))
+
 # [0.14.0](https://github.com/identification-resources/formica/compare/v0.13.1...v0.14.0) (2026-12-15)
 
 
